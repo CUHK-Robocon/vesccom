@@ -364,6 +364,30 @@ void slave::set_pos_full_abs(float pos) {
   send_payload_mut(buf);
 }
 
+void slave::set_current_brake(double current) {
+  std::vector<uint8_t> buf;
+
+  buf.push_back(COMM_SET_CURRENT_BRAKE);
+
+  boost::endian::big_int32_buf_t current_buf(current * 1e3);
+  buf.insert(buf.end(), current_buf.data(),
+             current_buf.data() + sizeof(current_buf));
+
+  send_payload_mut(buf);
+}
+
+void slave::set_current_handbrake(double current) {
+  std::vector<uint8_t> buf;
+
+  buf.push_back(COMM_SET_HANDBRAKE);
+
+  boost::endian::big_int32_buf_t current_buf(current * 1e3);
+  buf.insert(buf.end(), current_buf.data(),
+             current_buf.data() + sizeof(current_buf));
+
+  send_payload_mut(buf);
+}
+
 int slave::get_erpm() {
   slave_status slave_status = get_status();
   if (!slave_status.status_1.ready)

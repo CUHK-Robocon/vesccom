@@ -35,6 +35,8 @@ class vesc {
   virtual void set_pos(double pos);
   virtual void set_pos_full_abs(float pos) = 0;
   virtual void set_pos_full(double pos);
+  virtual void set_current_brake(double current) = 0;
+  virtual void set_current_handbrake(double current) = 0;
 
   virtual int get_erpm() = 0;
   virtual float get_current() = 0;
