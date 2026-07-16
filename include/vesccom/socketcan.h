@@ -39,6 +39,7 @@ struct slave_status {
 
     float v_in;
     float pid_pos_full_now;
+    float current_in;
   } status_5;
 };
 

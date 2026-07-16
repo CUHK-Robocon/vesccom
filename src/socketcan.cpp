@@ -187,13 +187,11 @@ void master::reset_monitor_stop_efd() {
 
 bool master::is_all_ready_unlocked() {
   std::size_t count = slaves_status_.size();
-  return status_1_ready_count_ == count && status_4_ready_count_ == count &&
-         status_5_ready_count_ == count;
+  return status_1_ready_count_ == count && status_5_ready_count_ == count;
 }
 
 bool is_slave_ready(const slave_status& status) {
-  return status.status_1.ready && status.status_4.ready &&
-         status.status_5.ready;
+  return status.status_1.ready && status.status_5.ready;
 }
 
 void master::process_can_frame(can_frame frame) {
@@ -203,8 +201,7 @@ void master::process_can_frame(can_frame frame) {
   if (!slaves_status_.contains(id)) return;
 
   uint8_t cmd = frame.can_id >> 8;
-  if (cmd != CAN_PACKET_STATUS && cmd != CAN_PACKET_STATUS_4 &&
-      cmd != CAN_PACKET_STATUS_5) {
+  if (cmd != CAN_PACKET_STATUS && cmd != CAN_PACKET_STATUS_5) {
     return;
   }
 
@@ -241,6 +238,7 @@ void master::process_can_frame(can_frame frame) {
       status.status_5.ready = true;
       status.status_5.pid_pos_full_now = buf::get_float32_be(frame.data, ind);
       status.status_5.v_in = buf::get_int16_be(frame.data, ind) / 10.0;
+      status.status_5.current_in = buf::get_int16_be(frame.data, ind) / 10.0;
 
       break;
 
@@ -425,9 +423,15 @@ float slave::get_temp_motor() {
 
 float slave::get_current_in() {
   slave_status slave_status = get_status();
-  if (!slave_status.status_4.ready)
+  if (slave_status.status_4.ready) {
+    return slave_status.status_4.current_in;
+  }
+  else if (slave_status.status_5.ready) {
+    return slave_status.status_5.current_in;
+  }
+  else {
     throw std::logic_error("Input current is not available yet");
-  return slave_status.status_4.current_in;
+  }
 }
 
 float slave::get_pid_pos_abs() {
