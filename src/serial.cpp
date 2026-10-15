@@ -231,6 +231,32 @@ void vesc::set_pos_full_abs(float pos) {
   send_payload_mut(buf);
 }
 
+void vesc::set_pos_trajectory(float start_pos, float end_pos, float velocity,
+                          float duration) {
+  std::vector<uint8_t> buf;
+
+  buf.push_back(COMM_SET_POS_TRAJECTORY);
+
+  boost::endian::big_float32_buf_t start_pos_buf(start_pos);
+  buf.insert(buf.end(), start_pos_buf.data(),
+             start_pos_buf.data() + sizeof(start_pos_buf));
+
+  boost::endian::big_float32_buf_t end_pos_buf(end_pos);
+  buf.insert(buf.end(), end_pos_buf.data(),
+             end_pos_buf.data() + sizeof(end_pos_buf));
+
+  boost::endian::big_float32_buf_t velocity_buf(velocity);
+  buf.insert(buf.end(), velocity_buf.data(),
+             velocity_buf.data() + sizeof(velocity_buf));
+
+  boost::endian::big_float32_buf_t duration_buf(duration);
+  buf.insert(buf.end(), duration_buf.data(),
+             duration_buf.data() + sizeof(duration_buf));
+
+  send_payload_mut(buf);
+}
+
+
 std::vector<uint8_t> vesc::read(size_t size) {
   std::vector<uint8_t> buf;
   buf.resize(size);

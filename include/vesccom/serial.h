@@ -86,6 +86,7 @@ class vesc : public ::vesccom::vesc {
   void set_current(double current) override;
   void set_pos_abs(double pos) override;
   void set_pos_full_abs(float pos) override;
+  void set_pos_trajectory(float start_pos, float end_pos, float velocity, float duration) override;
 
   // TODO: `get_*` methods.
 

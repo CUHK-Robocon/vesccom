@@ -1113,6 +1113,7 @@ typedef enum {
 
 	COMM_SHUTDOWN							= 156,
 
+	COMM_SET_POS_TRAJECTORY 				= 254,
 	COMM_SET_POS_FULL						= 255,
 } COMM_PACKET_ID;
 
